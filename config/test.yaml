@@ -1,0 +1,56 @@
+# ==========================================
+# 测试环境配置
+# 环境选择：pytest --env=test
+# ==========================================
+
+# --- 被测系统地址 ---
+base_url: "https://test.example.com"
+
+# --- 浏览器配置 ---
+browser:
+  type: chromium            # chromium / firefox / webkit
+  headless: true            # CI/测试环境默认无头模式
+  viewport:
+    width: 1920
+    height: 1080
+  device_scale_factor: 1
+  locale: "zh-CN"
+  timezone_id: "Asia/Shanghai"
+  proxy: null
+  download_path: "downloads"
+  args: []
+
+# --- 超时配置（单位：秒）---
+timeout:
+  global: 60
+  page_load: 30
+  element_wait: 10
+  navigation: 30
+
+# --- 测试账号（引用 data/accounts.yaml 中的角色）---
+accounts:
+  default: "admin"
+  login_cases:
+    - "admin"
+    - "tester"
+
+# --- 后端 API 地址 ---
+api:
+  base_url: "https://test-api.example.com"
+  timeout: 15
+
+# --- 通知配置 ---
+notification:
+  enabled: false            # 测试环境是否通知，CI 流水线中通过环境变量开启
+  webhook_url: ""           # 推荐从环境变量 FEISHU_WEBHOOK_URL 注入
+  project_name: "Email-UI-自动化测试平台"
+  owners:
+    - name: "张三"
+      user_id: "ou_xxx_zhangsan"
+    - name: "李四"
+      user_id: "ou_xxx_lisi"
+
+# --- 报告配置 ---
+report:
+  allure_results: "reports/allure-results"
+  allure_report: "reports/allure-report"

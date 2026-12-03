@@ -1,0 +1,51 @@
+environments:
+  dev:
+    admin:
+      username: admin@example.invalid
+      password: example-password
+      real_name: Example admin
+      remark: 开发环境管理员
+    tester:
+      username: tester@example.invalid
+      password: example-password
+      real_name: Example tester
+      remark: 开发环境测试账号
+  test:
+    admin:
+      username: admin@example.invalid
+      password: example-password
+      real_name: Example admin
+      remark: 测试环境管理员
+    tester:
+      username: tester@example.invalid
+      password: example-password
+      real_name: Example tester
+      remark: 测试环境普通账号
+  staging:
+    admin:
+      username: admin@example.invalid
+      password: example-password
+      real_name: Example admin
+      remark: 预发布环境管理员
+    tester:
+      username: tester@example.invalid
+      password: example-password
+      real_name: Example tester
+      remark: 预发布环境普通账号
+  prod:
+    admin:
+      username: admin@example.invalid
+      password: example-password
+      real_name: Example admin
+      remark: 生产环境管理员（谨慎使用）
+default:
+  admin:
+    username: admin@example.invalid
+    password: example-password
+    real_name: Example admin
+    remark: 默认管理员
+  tester:
+    username: tester@example.invalid
+    password: example-password
+    real_name: Example tester
+    remark: 默认普通账号

@@ -1,0 +1,42 @@
+base_url: https://dev.example.invalid
+auth:
+  enabled: true
+  username: ''
+  password: ''
+browser:
+  type: chromium
+  headless: false
+  viewport:
+    width: 1920
+    height: 1080
+  device_scale_factor: 1
+  locale: zh-CN
+  timezone_id: Asia/Shanghai
+  proxy: null
+  download_path: downloads
+  args: []
+timeout:
+  global: 60
+  page_load: 30
+  element_wait: 10
+  navigation: 30
+accounts:
+  default: admin
+  login_cases:
+  - admin
+  - tester
+api:
+  base_url: https://api.dev.example.invalid
+  timeout: 15
+notification:
+  enabled: false
+  webhook_url: ''
+  project_name: Email-UI-自动化测试平台
+  owners:
+  - name: 张三
+    user_id: ou_xxx_zhangsan
+  - name: 李四
+    user_id: ou_xxx_lisi
+report:
+  allure_results: reports/allure-results
+  allure_report: reports/allure-report

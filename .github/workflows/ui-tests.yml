@@ -1,0 +1,99 @@
+name: UI automation
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      real_regression:
+        description: Run configured real-site regression after local validation
+        type: boolean
+        required: false
+        default: false
+  schedule:
+    # UTC 18:00 = Asia/Shanghai 次日 02:00。
+    - cron: '0 18 * * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ui-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  validation:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - name: Core unit tests and HTML report
+        run: python scripts/run_tests.py --mode unit --env test --no-notify
+      - name: Local login regression with two workers
+        run: python scripts/run_tests.py --mode local --env test --workers 2 --no-notify
+      - name: Save reports and failure evidence
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: ui-local-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            reports/
+            screenshots/
+            logs/
+          retention-days: 7
+          if-no-files-found: warn
+
+  real-regression:
+    needs: validation
+    if: >-
+      (github.event_name == 'workflow_dispatch' && inputs.real_regression) ||
+      (github.event_name == 'schedule' && vars.UI_REAL_REGRESSION_ENABLED == 'true')
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    env:
+      UI_TEST_BASE_URL: ${{ vars.UI_TEST_BASE_URL }}
+      UI_TEST_WEBHOOK_URL: ${{ secrets.UI_TEST_WEBHOOK_URL }}
+      ACCOUNT_PREFIX_ADMIN_USERNAME: ${{ secrets.UI_ADMIN_USERNAME }}
+      ACCOUNT_PREFIX_ADMIN_PASSWORD: ${{ secrets.UI_ADMIN_PASSWORD }}
+      ACCOUNT_PREFIX_ADMIN_REAL_NAME: ${{ vars.UI_ADMIN_REAL_NAME }}
+      ACCOUNT_PREFIX_TESTER_USERNAME: ${{ secrets.UI_TESTER_USERNAME }}
+      ACCOUNT_PREFIX_TESTER_PASSWORD: ${{ secrets.UI_TESTER_PASSWORD }}
+      ACCOUNT_PREFIX_TESTER_REAL_NAME: ${{ vars.UI_TESTER_REAL_NAME }}
+      UI_TEST_AUTH_USERNAME: ${{ secrets.UI_TEST_AUTH_USERNAME }}
+      UI_TEST_AUTH_PASSWORD: ${{ secrets.UI_TEST_AUTH_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - name: Run real regression, report, then optional notification
+        shell: bash
+        run: |
+          test -n "$UI_TEST_BASE_URL"
+          test -n "$ACCOUNT_PREFIX_ADMIN_USERNAME"
+          test -n "$ACCOUNT_PREFIX_ADMIN_PASSWORD"
+          test -n "$ACCOUNT_PREFIX_TESTER_USERNAME"
+          test -n "$ACCOUNT_PREFIX_TESTER_PASSWORD"
+          set -- --mode real --env test --workers 2 \
+            --report-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          if [ -n "$UI_TEST_WEBHOOK_URL" ]; then
+            set -- "$@" --notify
+          else
+            set -- "$@" --no-notify
+          fi
+          python scripts/run_tests.py "$@"
+      - name: Save real regression artifacts
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: ui-real-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            reports/
+            screenshots/
+            logs/
+          retention-days: 7
+          if-no-files-found: warn
